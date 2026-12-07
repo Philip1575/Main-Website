@@ -25,6 +25,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 from zoneinfo import ZoneInfo
 
 SITE = pathlib.Path(__file__).resolve().parents[1]
@@ -70,6 +71,24 @@ def read_site_data(name, variable):
         return None
     text = path.read_text(encoding='utf-8')
     return json.loads(text[len(f'window.{variable}='):].rstrip().rstrip(';'))
+
+
+def wait_for_garmin_sync(max_minutes=12):
+    """If the computer was off at 11 a.m. and noon, Windows starts both catch-up tasks at
+    the same moment. Wait for a running Garmin sync to finish so we read fresh data."""
+    query = ['powershell', '-NoProfile', '-Command',
+             "(Get-ScheduledTask -TaskName 'Garmin Daily Sync' -ErrorAction SilentlyContinue).State"]
+    flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+    waited = 0
+    while waited < max_minutes * 60:
+        state = subprocess.run(query, capture_output=True, text=True, creationflags=flags).stdout.strip()
+        if state != 'Running':
+            if waited:
+                log(f'waited {waited // 60} min for the Garmin sync to finish')
+            return
+        time.sleep(30)
+        waited += 30
+    raise Skip(f'Garmin sync still running after {max_minutes} minutes')
 
 
 def check_sync():
@@ -253,6 +272,7 @@ def main():
     try:
         if push:
             sync_with_github()
+        wait_for_garmin_sync()
         synced, local_date = check_sync()
         training = build_training(synced, local_date)
         sleep = build_sleep(local_date)
