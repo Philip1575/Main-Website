@@ -171,6 +171,13 @@
           <p class="build-note">Internal tool, so there’s no public link.</p>
         </article>
         <article class="build">
+          <p class="build-meta">Paper trading since November 2026</p>
+          <h3>Automated momentum trading bot</h3>
+          <p>My long-term savings sit in index funds, so I built a small, separate experiment to learn how a systematic strategy behaves without emotions driving the trades. Once a month, a Python bot ranks 26 volatile growth stocks by 3- and 6-month momentum and holds the three strongest. Every position gets a 20% trailing stop order at the broker, and a scan of recent headlines skips stocks with red-flag news like fraud probes or guidance cuts. It runs unattended on GitHub Actions, uses no margin, logs every trade, and sells everything and pauses if the portfolio falls 50%.</p>
+          <p>Before building it, I backtested three designs against the S&amp;P 500 with trading costs included and rejected a leveraged Nasdaq strategy that lost 43% in six months. The version I chose beat the index over the past year, but with about three times the volatility, and I picked the stock list in 2026, so that backtest is flattered by hindsight. The bigger lessons: choosing settings after seeing results is overfitting, and keeping it running reliably took as much work as the strategy itself.</p>
+          <p class="build-note">Running on Alpaca paper money (simulated, no real funds) for a trial period before I move it to real money. Built with Claude Code. Private repository.</p>
+        </article>
+        <article class="build">
           <p class="build-meta">Personal system, runs every morning</p>
           <h3>AI daily planner</h3>
           <p>Between classes, recruiting, work, and training, I needed one place that told me what mattered today. Every morning at 8, an AI agent reads my notes, email, calendar, and course site without changing any of them. It writes the day’s plan: the top three actions, today’s schedule, deadlines this week, and who I’m waiting on. It updates a checklist page I use from my phone and sends me a notification. When I check something off or leave a note like “moved to Thursday,” the next morning’s plan picks it up. I set the rules it works by, including that it never sends email or changes my calendar.</p>
