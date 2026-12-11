@@ -257,10 +257,29 @@ def git(*args, check=True):
 DATA_FILES = ['training-data.js', 'sleep-data.js', 'index.html', 'training.html']
 
 
+def fetch_with_retry(max_minutes=10, pause=30):
+    """Fetch from GitHub; if the network isn't up yet (e.g. right after the PC wakes), keep trying."""
+    waited, warned = 0, False
+    while True:
+        try:
+            git('fetch', '--quiet', 'origin', 'main')
+            if waited:
+                log(f'GitHub reachable after waiting {waited // 60} min')
+            return
+        except RuntimeError as error:
+            if waited >= max_minutes * 60:
+                raise
+            if not warned:
+                log(f'GitHub not reachable yet, retrying for up to {max_minutes} min ({error})')
+                warned = True
+            time.sleep(pause)
+            waited += pause
+
+
 def sync_with_github():
     if git('rev-parse', '--abbrev-ref', 'HEAD') != 'main':
         raise Skip('checkout is not on the main branch')
-    git('fetch', '--quiet', 'origin', 'main')
+    fetch_with_retry()
     behind = int(git('rev-list', '--count', 'HEAD..origin/main'))
     if behind:
         git('merge', '--ff-only', '--quiet', 'origin/main')
